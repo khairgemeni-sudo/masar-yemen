@@ -213,3 +213,20 @@ model DriverReview {
   @@index([driverId, reviewerPhone])
   @@map("driver_reviews")
 }
+
+model PrivateContact {
+  id              String   @id @default(cuid())
+  name            String
+  normalizedPhone String   @unique @map("normalized_phone")
+  carrier         String
+  roleTitle       String   @map("role_title")
+  governorate     String
+  station         String?
+  notes           String?
+  addedById       String?  @map("added_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([governorate])
+  @@map("private_contacts")
+}

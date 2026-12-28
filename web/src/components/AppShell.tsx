@@ -22,6 +22,7 @@ import {
   Sun,
   Car,
   Truck,
+  User,
 } from 'lucide-react';
 import { useOffline } from './OfflineProvider';
 import { useAuth } from './AuthProvider';
@@ -32,7 +33,7 @@ const NAV_ITEMS = [
   { href: '/rides', label: 'المشاوير', icon: Car },
   { href: '/cargo', label: 'الحمولات', icon: Truck },
   { href: '/fares', label: 'التسعيرة', icon: Calculator },
-  { href: '/privacy', label: 'إبلاغ', icon: Lock },
+  { href: '/profile', label: 'حسابي', icon: User },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

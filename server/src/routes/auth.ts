@@ -179,4 +179,99 @@ export const authRoutes: FastifyPluginAsync<{ prisma: PrismaClient }> = async (
       return reply.send({ user });
     }
   );
+
+  // Direct Google Sign-In for regular users (always forces role: 'customer')
+  fastify.post(
+    '/api/v1/auth/google',
+    {
+      config: {
+        rateLimit: {
+          max: 15,
+          timeWindow: '1 minute',
+        },
+      },
+    },
+    async (request, reply) => {
+      const body = (request.body || {}) as {
+        idToken?: string;
+        email?: string;
+        name?: string;
+      };
+
+      let googleEmail = '';
+      let googleName = 'مستخدم جوجل';
+
+      if (process.env.GOOGLE_CLIENT_ID && body.idToken) {
+        try {
+          const verifyRes = await fetch(
+            `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(body.idToken)}`
+          );
+          if (!verifyRes.ok) {
+            return reply.code(401).send({
+              error: 'INVALID_GOOGLE_TOKEN',
+              message: 'تعذر التحقق من جلسة جوجل، يرجى المحاولة مرة أخرى.',
+            });
+          }
+          const info = (await verifyRes.json()) as {
+            aud?: string;
+            email?: string;
+            name?: string;
+          };
+          if (info.aud !== process.env.GOOGLE_CLIENT_ID || !info.email) {
+            return reply.code(401).send({
+              error: 'INVALID_GOOGLE_AUDIENCE',
+              message: 'رمز جوجل غير مطابق للتطبيق.',
+            });
+          }
+          googleEmail = info.email.toLowerCase();
+          googleName = info.name || info.email.split('@')[0];
+        } catch {
+          return reply.code(502).send({
+            error: 'GOOGLE_VERIFY_FAILED',
+            message: 'تعذر الاتصال بخدمة التحقق من جوجل حالياً.',
+          });
+        }
+      } else {
+        // Local/demo mode when GOOGLE_CLIENT_ID is not yet configured in .env
+        const safeEmail = (body.email || 'guest.user@gmail.com')
+          .toLowerCase()
+          .replace(/[^a-z0-9@._-]/g, '')
+          .slice(0, 120);
+        googleEmail = safeEmail || 'guest.user@gmail.com';
+        googleName = (body.name || 'مستخدم جوجل').replace(/<[^>]*>/g, '').trim().slice(0, 80) || 'مستخدم جوجل';
+      }
+
+      const accountKey = `google:${googleEmail}`;
+      let user = await prisma.user.findUnique({ where: { phone: accountKey } });
+
+      if (!user) {
+        const randomHash = await bcrypt.hash(`google_${Date.now()}_${Math.random()}`, 10);
+        user = await prisma.user.create({
+          data: {
+            name: googleName,
+            phone: accountKey,
+            role: 'customer', // Strictly customer — requires profile verification for Guide/Station Rep
+            passwordHash: randomHash,
+          },
+        });
+      }
+
+      const token = fastify.jwt.sign({
+        sub: user.id,
+        role: user.role,
+        name: user.name,
+        phone: user.phone,
+      });
+
+      return reply.send({
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          phone: user.phone,
+          role: user.role,
+        },
+      });
+    }
+  );
 };

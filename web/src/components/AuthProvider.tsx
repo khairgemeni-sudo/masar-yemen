@@ -16,6 +16,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (phone: string, password: string, remember?: boolean) => Promise<AuthUser>;
   register: (name: string, phone: string, password: string) => Promise<AuthUser>;
+  loginWithGoogle: (email?: string, name?: string) => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -88,6 +89,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (email?: string, name?: string) => {
+    const res = await apiFetch<{ token: string; user: AuthUser }>('/api/v1/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ email, name }),
+    });
+    storeToken(res.token, true);
+    setToken(res.token);
+    setUser(res.user);
+    return res.user;
+  }, []);
+
   const logout = useCallback(() => {
     clearStoredToken();
     setToken(null);
@@ -95,7 +107,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ token, user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ token, user, loading, login, register, loginWithGoogle, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

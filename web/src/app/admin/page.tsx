@@ -27,6 +27,10 @@ import {
   type AdminReport,
 } from '@/components/admin/ReportsAuditTab';
 import { ReviewsTab, type AdminDriverReview } from '@/components/admin/ReviewsTab';
+import {
+  PrivateContactsTab,
+  type PrivateContactItem,
+} from '@/components/admin/PrivateContactsTab';
 
 interface AdminUser {
   id: string;
@@ -108,12 +112,13 @@ export default function AdminDashboardPage() {
   const [loginBusy, setLoginBusy] = useState(false);
 
   // Tabs & data state
-  const [activeTab, setActiveTab] = useState<'queue' | 'drivers' | 'fares' | 'reviews' | 'reports'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'drivers' | 'fares' | 'reviews' | 'private' | 'reports'>('queue');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [submissions, setSubmissions] = useState<AdminSubmission[]>([]);
   const [drivers, setDrivers] = useState<AdminDriver[]>([]);
   const [fares, setFares] = useState<PublicFare[]>([]);
   const [reviews, setReviews] = useState<AdminDriverReview[]>([]);
+  const [privateContacts, setPrivateContacts] = useState<PrivateContactItem[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -151,6 +156,14 @@ export default function AdminDashboardPage() {
       setReviews(revRes.reviews);
       setReports(repRes.reports);
       setAuditLogs(logRes.logs);
+
+      if (user?.role === 'admin') {
+        const privRes = await apiFetch<{ contacts: PrivateContactItem[] }>(
+          '/api/v1/admin/private-contacts',
+          { token: activeToken }
+        ).catch(() => ({ contacts: [] }));
+        setPrivateContacts(privRes.contacts);
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         logout();
@@ -426,6 +439,9 @@ export default function AdminDashboardPage() {
             { id: 'drivers', label: `الإضافة السريعة والسائقين (${drivers.length})` },
             { id: 'fares', label: `إدارة التسعيرة (${fares.length})` },
             { id: 'reviews', label: `تقييمات السائقين (${reviews.filter((r) => r.status === 'pending').length})` },
+            ...(user.role === 'admin'
+              ? [{ id: 'private' as const, label: `الدليل الخاص السري (${privateContacts.length})` }]
+              : []),
             { id: 'reports', label: `البلاغات والسجل والنسخ` },
           ] as const
         ).map((tab) => (
@@ -773,7 +789,16 @@ export default function AdminDashboardPage() {
         <ReviewsTab token={token} reviews={reviews} onRefresh={() => loadDashboard(token)} />
       )}
 
-      {/* TAB 5: REPORTS, PRIVACY, AUDIT LOGS, EXPORT/IMPORT */}
+      {/* TAB 5: ADMIN-ONLY PRIVATE CONFIDENTIAL CONTACTS */}
+      {activeTab === 'private' && user.role === 'admin' && (
+        <PrivateContactsTab
+          token={token}
+          contacts={privateContacts}
+          onRefresh={() => loadDashboard(token)}
+        />
+      )}
+
+      {/* TAB 6: REPORTS, PRIVACY, AUDIT LOGS, EXPORT/IMPORT */}
       {activeTab === 'reports' && (
         <ReportsAuditTab
           token={token}
