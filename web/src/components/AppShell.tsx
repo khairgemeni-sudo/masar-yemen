@@ -21,6 +21,7 @@ import {
   Moon,
   Sun,
   Car,
+  Truck,
 } from 'lucide-react';
 import { useOffline } from './OfflineProvider';
 import { useAuth } from './AuthProvider';
@@ -29,10 +30,9 @@ import { useTheme } from './ThemeProvider';
 const NAV_ITEMS = [
   { href: '/', label: 'الدليل', icon: BookUser },
   { href: '/rides', label: 'المشاوير', icon: Car },
-  { href: '/add', label: 'إضافة رقم', icon: PlusCircle },
-  { href: '/verify', label: 'توثيق', icon: ShieldCheck },
+  { href: '/cargo', label: 'الحمولات', icon: Truck },
   { href: '/fares', label: 'التسعيرة', icon: Calculator },
-  { href: '/privacy', label: 'الخصوصية', icon: Lock },
+  { href: '/privacy', label: 'إبلاغ', icon: Lock },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -222,10 +222,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               تسجيل جديد
             </Link>
             <Link href="/privacy" className="hover:text-tealbrand-600 font-semibold">
-              الخصوصية وطلب حذف الرقم
-            </Link>
-            <Link href="/admin" className="hover:text-tealbrand-600 font-semibold">
-              لوحة الإدارة
+              البلاغات والخصوصية
             </Link>
           </div>
         </div>
@@ -234,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Sticky Bottom Navigation */}
       <nav
         aria-label="التنقل الرئيسي"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#F4F7FE]/95 dark:bg-[#0F1936]/95 backdrop-blur-md border-t border-white/80 dark:border-blue-900/50 px-1 py-1.5 grid grid-cols-6 shadow-[0_-4px_18px_rgba(37,99,235,0.08)]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#F4F7FE]/95 dark:bg-[#0F1936]/95 backdrop-blur-md border-t border-white/80 dark:border-blue-900/50 px-1 py-1.5 grid grid-cols-5 shadow-[0_-4px_18px_rgba(37,99,235,0.08)]"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

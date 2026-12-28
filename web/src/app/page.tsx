@@ -37,6 +37,7 @@ import { normalizeYemenPhone } from '@/lib/phone';
 import { useOffline } from '@/components/OfflineProvider';
 import { BookingModal } from '@/components/BookingModal';
 import { ReportModal } from '@/components/ReportModal';
+import { ReviewsModal } from '@/components/ReviewsModal';
 
 const QUICK_GOVS = ['صنعاء', 'عدن', 'تعز', 'إب', 'حضرموت - المكلا', 'الحديدة', 'مأرب', 'ذمار', 'شبوة'];
 
@@ -56,6 +57,7 @@ export default function DirectoryPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [bookingDriver, setBookingDriver] = useState<PublicDriver | null>(null);
   const [reportingDriver, setReportingDriver] = useState<PublicDriver | null>(null);
+  const [reviewingDriver, setReviewingDriver] = useState<PublicDriver | null>(null);
 
   const drivers = useLiveQuery(async () => {
     const db = getLocalDb();
@@ -365,14 +367,24 @@ export default function DirectoryPage() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setReportingDriver(driver)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-400 hover:text-ochre-700 transition"
-          >
-            <Flag className="w-3 h-3" />
-            إبلاغ
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setReviewingDriver(driver)}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-tealbrand-700 dark:text-blue-300 hover:underline transition"
+            >
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+              تقييم وتعليقات
+            </button>
+            <button
+              type="button"
+              onClick={() => setReportingDriver(driver)}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-400 hover:text-ochre-700 transition"
+            >
+              <Flag className="w-3 h-3" />
+              إبلاغ
+            </button>
+          </div>
         </div>
 
         {/* Action Buttons */}
@@ -731,6 +743,9 @@ export default function DirectoryPage() {
       )}
       {reportingDriver && (
         <ReportModal driver={reportingDriver} onClose={() => setReportingDriver(null)} />
+      )}
+      {reviewingDriver && (
+        <ReviewsModal driver={reviewingDriver} onClose={() => setReviewingDriver(null)} />
       )}
     </div>
   );

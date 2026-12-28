@@ -26,6 +26,7 @@ import {
   type AdminAuditLog,
   type AdminReport,
 } from '@/components/admin/ReportsAuditTab';
+import { ReviewsTab, type AdminDriverReview } from '@/components/admin/ReviewsTab';
 
 interface AdminUser {
   id: string;
@@ -107,11 +108,12 @@ export default function AdminDashboardPage() {
   const [loginBusy, setLoginBusy] = useState(false);
 
   // Tabs & data state
-  const [activeTab, setActiveTab] = useState<'queue' | 'drivers' | 'fares' | 'reports'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'drivers' | 'fares' | 'reviews' | 'reports'>('queue');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [submissions, setSubmissions] = useState<AdminSubmission[]>([]);
   const [drivers, setDrivers] = useState<AdminDriver[]>([]);
   const [fares, setFares] = useState<PublicFare[]>([]);
+  const [reviews, setReviews] = useState<AdminDriverReview[]>([]);
   const [reports, setReports] = useState<AdminReport[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
   const [loadingData, setLoadingData] = useState(false);
@@ -133,11 +135,12 @@ export default function AdminDashboardPage() {
   const loadDashboard = useCallback(async (activeToken: string) => {
     setLoadingData(true);
     try {
-      const [statsRes, subsRes, drvRes, faresRes, repRes, logRes] = await Promise.all([
+      const [statsRes, subsRes, drvRes, faresRes, revRes, repRes, logRes] = await Promise.all([
         apiFetch<AdminStats>('/api/v1/admin/stats', { token: activeToken }),
         apiFetch<{ submissions: AdminSubmission[] }>('/api/v1/admin/submissions', { token: activeToken }),
         apiFetch<{ drivers: AdminDriver[] }>('/api/v1/admin/drivers', { token: activeToken }),
         apiFetch<{ fares: PublicFare[] }>('/api/v1/fares'),
+        apiFetch<{ reviews: AdminDriverReview[] }>('/api/v1/admin/reviews', { token: activeToken }),
         apiFetch<{ reports: AdminReport[] }>('/api/v1/admin/reports', { token: activeToken }),
         apiFetch<{ logs: AdminAuditLog[] }>('/api/v1/admin/audit-logs?limit=80', { token: activeToken }),
       ]);
@@ -145,6 +148,7 @@ export default function AdminDashboardPage() {
       setSubmissions(subsRes.submissions);
       setDrivers(drvRes.drivers);
       setFares(faresRes.fares);
+      setReviews(revRes.reviews);
       setReports(repRes.reports);
       setAuditLogs(logRes.logs);
     } catch (err) {
@@ -421,6 +425,7 @@ export default function AdminDashboardPage() {
             { id: 'queue', label: `قائمة المراجعة (${pendingList.length})` },
             { id: 'drivers', label: `الإضافة السريعة والسائقين (${drivers.length})` },
             { id: 'fares', label: `إدارة التسعيرة (${fares.length})` },
+            { id: 'reviews', label: `تقييمات السائقين (${reviews.filter((r) => r.status === 'pending').length})` },
             { id: 'reports', label: `البلاغات والسجل والنسخ` },
           ] as const
         ).map((tab) => (
@@ -763,7 +768,12 @@ export default function AdminDashboardPage() {
         <FaresTab token={token} fares={fares} onRefresh={() => loadDashboard(token)} />
       )}
 
-      {/* TAB 4: REPORTS, PRIVACY, AUDIT LOGS, EXPORT/IMPORT */}
+      {/* TAB 4: VERIFIED DRIVER REVIEWS */}
+      {activeTab === 'reviews' && (
+        <ReviewsTab token={token} reviews={reviews} onRefresh={() => loadDashboard(token)} />
+      )}
+
+      {/* TAB 5: REPORTS, PRIVACY, AUDIT LOGS, EXPORT/IMPORT */}
       {activeTab === 'reports' && (
         <ReportsAuditTab
           token={token}

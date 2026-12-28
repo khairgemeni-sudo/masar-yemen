@@ -51,6 +51,12 @@ enum ReportStatus {
   dismissed
 }
 
+enum ReviewStatus {
+  pending
+  approved
+  rejected
+}
+
 model User {
   id           String              @id @default(cuid())
   name         String
@@ -85,6 +91,7 @@ model Driver {
 
   routes          DriverRoute[]
   reports         Report[]
+  reviews         DriverReview[]
 
   @@index([status])
   @@index([updatedAt])
@@ -183,4 +190,26 @@ model AuditLog {
   @@index([createdAt])
   @@index([entityType, entityId])
   @@map("audit_logs")
+}
+
+model DriverReview {
+  id              String       @id @default(cuid())
+  driverId        String       @map("driver_id")
+  reviewerName    String       @map("reviewer_name")
+  reviewerPhone   String       @map("reviewer_phone")
+  rating          Int
+  comment         String
+  tripDate        String       @map("trip_date")
+  tripRoute       String       @map("trip_route")
+  bookingProof    String       @map("booking_proof")
+  status          ReviewStatus @default(pending)
+  rejectionReason String?      @map("rejection_reason")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  driver          Driver       @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId, status])
+  @@index([driverId, reviewerPhone])
+  @@map("driver_reviews")
 }

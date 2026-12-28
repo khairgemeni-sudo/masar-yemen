@@ -30,6 +30,8 @@ export default function RidesPage() {
   const [category, setCategory] = useState<'all' | 'private_ride' | 'dedicated_bus' | 'parcel_delivery'>('all');
   const [firstStop, setFirstStop] = useState('');
   const [lastStop, setLastStop] = useState('');
+  const [tripType, setTripType] = useState<'one_way' | 'round_trip'>('one_way');
+  const [waitMinutes, setWaitMinutes] = useState('30 دقيقة');
   const [activeRequest, setActiveRequest] = useState<LocalRideService | null>(null);
   const [passengerName, setPassengerName] = useState('');
   const [requestNote, setRequestNote] = useState('');
@@ -71,10 +73,11 @@ export default function RidesPage() {
           ? 'توصيل عبر باص مخصص'
           : ride.serviceCategory === 'parcel_delivery'
             ? 'توصيل طلبات وأمانات'
-            : 'مشوار خاص داخل المحافظة'
+            : 'مشوار خاص داخل المدينة'
       }`,
-      `• أول نقطة انطلاق: ${firstStop || ride.firstStop}`,
-      `• آخر موقف / الوجهة: ${lastStop || ride.lastStop}`,
+      `• نوع المشوار: ${tripType === 'round_trip' ? `ذهاب وعودة (انتظار: ${waitMinutes})` : 'ذهاب فقط'}`,
+      `• من الشارع / أول نقطة انطلاق: ${firstStop || ride.firstStop}`,
+      `• إلى الشارع / آخر موقف: ${lastStop || ride.lastStop}`,
       passengerName ? `• الاسم: ${passengerName}` : null,
       requestNote ? `• ملاحظة: ${requestNote}` : null,
       `يرجى تأكيد التوفر والأجرة. شكراً لكم.`,
@@ -166,7 +169,7 @@ export default function RidesPage() {
             })}
           </div>
 
-          {/* First Departure Point & Last Stop */}
+          {/* Street-to-Street & Round-Trip Selector */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="relative">
               <MapPin className="w-4 h-4 text-tealbrand-600 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -174,7 +177,7 @@ export default function RidesPage() {
                 list="rides-first-stops"
                 value={firstStop}
                 onChange={(e) => setFirstStop(e.target.value)}
-                placeholder="أول نقطة انطلاق داخل المحافظة..."
+                placeholder="من الشارع / الحي (أول نقطة انطلاق)..."
                 className="masar-input pr-10 py-2 text-xs"
               />
               <datalist id="rides-first-stops">
@@ -190,7 +193,7 @@ export default function RidesPage() {
                 list="rides-last-stops"
                 value={lastStop}
                 onChange={(e) => setLastStop(e.target.value)}
-                placeholder="آخر موقف / نقطة الوصول..."
+                placeholder="إلى الشارع / الحي (آخر موقف)..."
                 className="masar-input pr-10 py-2 text-xs"
               />
               <datalist id="rides-last-stops">
@@ -199,6 +202,40 @@ export default function RidesPage() {
                 ))}
               </datalist>
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setTripType('one_way')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                tripType === 'one_way'
+                  ? 'bg-tealbrand-600 text-white'
+                  : 'bg-sand-100 dark:bg-blue-950/60 text-ink-700 dark:text-blue-100'
+              }`}
+            >
+              ذهاب فقط
+            </button>
+            <button
+              type="button"
+              onClick={() => setTripType('round_trip')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                tripType === 'round_trip'
+                  ? 'bg-tealbrand-600 text-white'
+                  : 'bg-sand-100 dark:bg-blue-950/60 text-ink-700 dark:text-blue-100'
+              }`}
+            >
+              ذهاب وعودة (مع انتظار)
+            </button>
+            {tripType === 'round_trip' && (
+              <input
+                type="text"
+                value={waitMinutes}
+                onChange={(e) => setWaitMinutes(e.target.value)}
+                placeholder="مدة الانتظار (مثال: 30 دقيقة)"
+                className="masar-input py-1.5 text-xs w-44"
+              />
+            )}
           </div>
         </div>
       </section>

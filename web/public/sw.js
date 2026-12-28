@@ -1,5 +1,5 @@
-const CACHE_NAME = 'masar-yemen-pwa-v3';
-const APP_SHELL_ROUTES = ['/', '/rides', '/login', '/register', '/add', '/verify', '/fares', '/privacy', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE_NAME = 'masar-yemen-pwa-v4';
+const APP_SHELL_ROUTES = ['/', '/rides', '/cargo', '/login', '/register', '/fares', '/privacy', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

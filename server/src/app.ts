@@ -16,6 +16,7 @@ import { submissionRoutes } from './routes/submissions.js';
 import { fareRoutes } from './routes/fares.js';
 import { reportRoutes } from './routes/reports.js';
 import { adminRoutes } from './routes/admin.js';
+import { reviewRoutes } from './routes/reviews.js';
 
 export interface BuildAppOptions {
   prisma?: PrismaClient;
@@ -106,6 +107,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   });
   await app.register(fareRoutes, { prisma });
   await app.register(reportRoutes, { prisma });
+  await app.register(reviewRoutes, { prisma });
   await app.register(adminRoutes, {
     prisma,
     storageDir: config.storageDir,
