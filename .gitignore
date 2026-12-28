@@ -1,0 +1,19 @@
+node_modules/
+.next/
+dist/
+out/
+coverage/
+*.log
+.DS_Store
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Private encrypted uploads
+server/storage/private-docs/*
+!server/storage/private-docs/.gitkeep
+
+# Build info
+*.tsbuildinfo

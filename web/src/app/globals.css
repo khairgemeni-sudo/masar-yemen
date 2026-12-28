@@ -1,0 +1,154 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #ebf0fa;
+    color: #0b1228;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    background-color: #0b1226;
+    color: #eef3ff;
+  }
+
+  body {
+    font-family: 'Segoe UI', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, Arial, sans-serif;
+    background-color: #ebf0fa;
+    color: #0b1228;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    background-color: #0b1226;
+    color: #eef3ff;
+  }
+}
+
+@layer components {
+  .masar-card,
+  .neu-surface {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(238, 243, 252, 0.96));
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 1.5rem;
+    box-shadow:
+      -6px -6px 16px rgba(255, 255, 255, 0.85),
+      8px 8px 20px rgba(155, 175, 212, 0.35);
+  }
+
+  html.dark .masar-card,
+  html.dark .neu-surface {
+    background: linear-gradient(145deg, rgba(21, 31, 61, 0.95), rgba(14, 22, 46, 0.98));
+    border: 1px solid rgba(148, 179, 255, 0.12);
+    box-shadow:
+      -6px -6px 16px rgba(28, 42, 82, 0.35),
+      8px 8px 22px rgba(3, 7, 18, 0.65);
+  }
+
+  .neu-logo-tile {
+    background: linear-gradient(145deg, #ffffff, #e6edf9);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 2rem;
+    box-shadow:
+      -10px -10px 24px rgba(255, 255, 255, 0.95),
+      12px 14px 28px rgba(147, 170, 212, 0.48);
+  }
+
+  html.dark .neu-logo-tile {
+    background: linear-gradient(145deg, #1a274d, #101936);
+    border: 1px solid rgba(148, 179, 255, 0.16);
+    box-shadow:
+      -8px -8px 20px rgba(31, 47, 94, 0.45),
+      12px 14px 28px rgba(2, 6, 18, 0.78);
+  }
+
+  .masar-input,
+  .neu-input {
+    @apply w-full rounded-2xl px-4 py-3 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none transition;
+    background: linear-gradient(145deg, #f3f7fe, #e6edf9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      -4px -4px 10px rgba(255, 255, 255, 0.9),
+      5px 5px 12px rgba(155, 175, 212, 0.35);
+  }
+
+  .masar-input:focus,
+  .neu-input:focus {
+    border-color: rgba(37, 99, 235, 0.55);
+    box-shadow:
+      -4px -4px 10px rgba(255, 255, 255, 0.95),
+      5px 5px 14px rgba(37, 99, 235, 0.2),
+      0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  html.dark .masar-input,
+  html.dark .neu-input {
+    background: linear-gradient(145deg, #131d3b, #0e162e);
+    color: #eef3ff;
+    border: 1px solid rgba(148, 179, 255, 0.14);
+    box-shadow:
+      inset 3px 3px 8px rgba(4, 8, 20, 0.65),
+      inset -3px -3px 8px rgba(30, 45, 86, 0.35);
+  }
+
+  .masar-btn-primary,
+  .neu-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white active:scale-[0.985] transition disabled:opacity-50 disabled:pointer-events-none;
+    background: linear-gradient(135deg, #1e7bff 0%, #2563eb 52%, #3b49df 100%);
+    box-shadow:
+      0 10px 24px -6px rgba(37, 99, 235, 0.55),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+
+  .masar-btn-primary:hover,
+  .neu-btn-primary:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 14px 28px -6px rgba(37, 99, 235, 0.65),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  }
+
+  .masar-btn-secondary,
+  .neu-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-ink-900 active:scale-[0.985] transition disabled:opacity-50 disabled:pointer-events-none;
+    background: linear-gradient(145deg, #f8fbff, #e6edf9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      -4px -4px 10px rgba(255, 255, 255, 0.9),
+      5px 5px 12px rgba(155, 175, 212, 0.38);
+  }
+
+  html.dark .masar-btn-secondary,
+  html.dark .neu-btn-secondary {
+    background: linear-gradient(145deg, #19264c, #111b38);
+    color: #eef3ff;
+    border: 1px solid rgba(148, 179, 255, 0.16);
+    box-shadow:
+      -4px -4px 10px rgba(28, 42, 82, 0.35),
+      5px 5px 14px rgba(2, 6, 18, 0.7);
+  }
+
+  .neu-icon-btn {
+    @apply inline-flex items-center justify-center rounded-2xl transition active:scale-95;
+    background: linear-gradient(145deg, #ffffff, #e4ecf9);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      -5px -5px 12px rgba(255, 255, 255, 0.95),
+      6px 6px 14px rgba(150, 172, 212, 0.45);
+  }
+
+  html.dark .neu-icon-btn {
+    background: linear-gradient(145deg, #1b2850, #111b38);
+    border: 1px solid rgba(148, 179, 255, 0.16);
+    box-shadow:
+      -4px -4px 10px rgba(28, 42, 82, 0.4),
+      6px 6px 14px rgba(2, 6, 18, 0.75);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

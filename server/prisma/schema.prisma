@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  moderator
+  customer
+}
+
+enum DriverStatus {
+  admin_verified
+  reviewed_verified
+  suspended
+}
+
+enum SubmissionRequestType {
+  customer_add
+  driver_verify
+  update_suggestion
+}
+
+enum SubmissionStatus {
+  pending
+  approved
+  merged
+  rejected
+}
+
+enum CurrencyType {
+  YER_ADEN
+  YER_SANAA
+  SAR
+}
+
+enum ReportKind {
+  complaint
+  privacy_removal
+  privacy_edit
+}
+
+enum ReportStatus {
+  open
+  in_review
+  resolved
+  dismissed
+}
+
+model User {
+  id           String              @id @default(cuid())
+  name         String
+  phone        String              @unique
+  role         UserRole            @default(customer)
+  passwordHash String              @map("password_hash")
+  createdAt    DateTime            @default(now()) @map("created_at")
+
+  auditLogs    AuditLog[]
+  reviews      PendingSubmission[] @relation("SubmissionReviewer")
+
+  @@map("users")
+}
+
+model Driver {
+  id              String        @id @default(cuid())
+  normalizedPhone String        @unique @map("normalized_phone")
+  carrier         String
+  name            String
+  vehicleType     String        @map("vehicle_type")
+  vehicleModel    String?       @map("vehicle_model")
+  station         String?
+  status          DriverStatus  @default(reviewed_verified)
+  verifiedLevel   Int           @default(1) @map("verified_level")
+  addedByRole     UserRole      @default(customer) @map("added_by_role")
+  notes           String?
+  ratingAvg       Float         @default(0) @map("rating_avg")
+  ratingCount     Int           @default(0) @map("rating_count")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+
+  routes          DriverRoute[]
+  reports         Report[]
+
+  @@index([status])
+  @@index([updatedAt])
+  @@index([deletedAt])
+  @@map("drivers")
+}
+
+model DriverRoute {
+  id       String @id @default(cuid())
+  driverId String @map("driver_id")
+  fromGov  String @map("from_gov")
+  toGov    String @map("to_gov")
+
+  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@unique([driverId, fromGov, toGov])
+  @@index([fromGov, toGov])
+  @@map("driver_routes")
+}
+
+model PendingSubmission {
+  id              String                @id @default(cuid())
+  normalizedPhone String                @map("normalized_phone")
+  payloadJson     Json                  @map("payload_json")
+  requestType     SubmissionRequestType @map("request_type")
+  submitterName   String?               @map("submitter_name")
+  submitterPhone  String?               @map("submitter_phone")
+  guarantor       String?
+  docUrlsPrivate  Json?                 @map("doc_urls_private")
+  status          SubmissionStatus      @default(pending)
+  rejectionReason String?               @map("rejection_reason")
+  reviewedById    String?               @map("reviewed_by_id")
+  reviewedAt      DateTime?             @map("reviewed_at")
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  reviewedBy      User?                 @relation("SubmissionReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([normalizedPhone, status])
+  @@index([status, createdAt])
+  @@map("pending_submissions")
+}
+
+model Fare {
+  id              String       @id @default(cuid())
+  fromGov         String       @map("from_gov")
+  toGov           String       @map("to_gov")
+  busPrice        Int          @map("bus_price")
+  carPrice        Int          @map("car_price")
+  privatePrice    Int          @map("private_price")
+  currencyType    CurrencyType @map("currency_type")
+  sourceNote      String?      @map("source_note")
+  isInternational Boolean      @default(false) @map("is_international")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  deletedAt       DateTime?    @map("deleted_at")
+
+  @@unique([fromGov, toGov, currencyType])
+  @@index([updatedAt])
+  @@index([deletedAt])
+  @@map("fares")
+}
+
+model Report {
+  id              String       @id @default(cuid())
+  driverId        String?      @map("driver_id")
+  normalizedPhone String?      @map("normalized_phone")
+  kind            ReportKind   @default(complaint)
+  reason          String
+  details         String?
+  reporterName    String?      @map("reporter_name")
+  reporterPhone   String?      @map("reporter_phone")
+  status          ReportStatus @default(open)
+  resolutionNote  String?      @map("resolution_note")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  driver          Driver?      @relation(fields: [driverId], references: [id], onDelete: SetNull)
+
+  @@index([status, kind])
+  @@index([normalizedPhone])
+  @@map("reports")
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  actorId    String?   @map("actor_id")
+  actorRole  UserRole? @map("actor_role")
+  action     String
+  entityType String    @map("entity_type")
+  entityId   String?   @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  actor      User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: masar-yemen-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-masar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-masar_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-masar_yemen}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-masar} -d ${POSTGRES_DB:-masar_yemen}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: masar-yemen-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://${POSTGRES_USER:-masar}:${POSTGRES_PASSWORD:-masar_dev_pass}@db:5432/${POSTGRES_DB:-masar_yemen}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-in-production-min-32-chars}
+      STORAGE_DIR: /app/storage/private-docs
+      STORAGE_ENCRYPTION_KEY: ${STORAGE_ENCRYPTION_KEY:-change-me-to-a-strong-encryption-key-for-private-documents}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "4000:4000"
+    volumes:
+      - private_docs:/app/storage/private-docs
+    command: ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        INTERNAL_API_URL: ${INTERNAL_API_URL:-http://server:4000}
+    container_name: masar-yemen-web
+    restart: unless-stopped
+    depends_on:
+      - server
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://server:4000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  private_docs:
